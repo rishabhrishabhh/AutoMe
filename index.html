@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AutoMe: go offline, stay decided</title>
+<style>
+:root{--bk:#030407;--cb:#1558c9;--lm:#d4ff24;--fg:#f1f4fa;--mut:#9aa6bd;--panel:#0b101c;--line:#1b2438;--cbt:#7ba6ff;--co:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bk);color:var(--fg);font:17px/1.55 "Helvetica Neue",Arial,system-ui,sans-serif}
+h1,h2,h3{margin:0 0 .45em;font-weight:800;letter-spacing:-.035em;line-height:1.02}
+h1{font-size:clamp(3rem,11vw,6.6rem)}h2{font-size:clamp(2rem,6vw,3.4rem)}h3{font-size:1.2rem;letter-spacing:-.01em;line-height:1.2}
+p{margin:0 0 1em;max-width:60ch}
+b{font-weight:700}
+.lm{color:var(--lm)}.cbt{color:var(--cbt)}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(3,4,7,.92);z-index:5;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
+.brand{font-weight:800;font-size:1.15rem;letter-spacing:-.03em}.brand i{font-style:normal;color:var(--lm)}
+.dots{display:flex;gap:5px;flex:1}
+.dots button{flex:1;max-width:44px;height:6px;border:0;border-radius:3px;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--lm)}
+.count{color:var(--mut);font-size:.9rem;white-space:nowrap}
+.screen{display:none;padding:44px 0 130px}.screen.on{display:block}
+.lead{font-size:1.25rem;color:#c9d3e6}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+/* hero chat */
+.status{display:flex;align-items:center;gap:10px;color:var(--mut);margin:26px 0 12px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--lm);box-shadow:0 0 0 0 rgba(212,255,36,.6);animation:p 1.8s infinite}
+@keyframes p{70%{box-shadow:0 0 0 10px rgba(212,255,36,0)}100%{box-shadow:0 0 0 0 rgba(212,255,36,0)}}
+.feed{display:grid;gap:14px}
+.row{display:grid;gap:8px}
+.q,.a,.sum{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.q.show,.a.show,.sum.show{opacity:1;transform:none}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 16px;max-width:560px}
+.q small{display:block;color:var(--mut)}
+.a{border-radius:16px 16px 4px 16px;padding:12px 16px;max-width:600px;margin-left:auto;color:var(--bk)}
+.a b{display:block}.a span{font-size:.95rem}
+.z-h{background:var(--lm)}.z-d{background:var(--cb);color:#fff}.z-o{background:var(--co)}
+.sum{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.btn{font:inherit;font-weight:700;border-radius:999px;padding:11px 24px;border:2px solid var(--lm);background:var(--lm);color:var(--bk);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--lm)}
+.btn.small{padding:6px 16px;font-size:.9rem;margin-top:14px}
+.btn:disabled{opacity:.3;cursor:default}
+/* steps */
+.steps{display:grid;gap:12px;margin:24px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.steps li::before{content:counter(s);font-size:2.6rem;font-weight:800;color:var(--lm);letter-spacing:-.05em;text-align:center}
+.steps b{display:block;font-size:1.2rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.keep{border-top:6px solid var(--lm)}.drop{border-top:6px solid var(--cb)}
+ul.t{margin:.5em 0 0;padding-left:1.1em}ul.t li{margin:.3em 0}
+/* chart */
+.bars{display:flex;align-items:flex-end;gap:10px;height:200px;margin:30px 0 28px;position:relative}
+.bar{flex:1;background:var(--line);border-radius:8px 8px 0 0;position:relative;transition:height .4s}
+.bar.on{background:var(--cb)}.bar.pass{background:var(--lm)}
+.bar span{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:.8rem;color:var(--mut)}
+.bar i{position:absolute;top:-22px;left:0;right:0;text-align:center;font-style:normal;font-size:.85rem;font-weight:700}
+.thr{position:absolute;left:0;right:0;border-top:2px dashed var(--lm);pointer-events:none}
+.thr em{position:absolute;right:0;top:-22px;font-size:.8rem;color:var(--lm);font-style:normal}
+input[type=range]{width:100%;accent-color:var(--lm)}
+.msg{padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-top:12px;font-weight:600}
+/* cases */
+.cases{display:grid;gap:12px;margin:22px 0}
+.case{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer}
+.case:hover,.case[aria-expanded="true"]{border-color:var(--lm)}
+.res{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;color:var(--bk)}
+.case[aria-expanded="true"] .res{display:block}
+.res b{display:block}
+.chip{display:inline-block;font-weight:800;border-radius:999px;padding:1px 10px;margin-right:6px;background:rgba(3,4,7,.18)}
+/* faq */
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+details[open]{border-color:var(--cb)}
+summary{cursor:pointer;font-weight:700}
+details p{margin:.7em 0 0;color:#c9d3e6}
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:640px){.metrics{grid-template-columns:1fr}}
+.metrics .panel b{display:block;color:var(--lm);margin-bottom:4px}
+.big{font-size:clamp(1.5rem,4.5vw,2.3rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:26px}
+nav.n{position:fixed;left:0;right:0;bottom:0;background:rgba(3,4,7,.95);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+nav.n .wrap{display:flex;justify-content:space-between}
+:focus-visible{outline:3px solid var(--cbt);outline-offset:2px}
+.small{font-size:.9rem;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.q,.a,.sum,.bar{transition:none}.pulse{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">Auto<i>Me</i></span><div class="dots" id="dots"></div><span class="count" id="count"></span></div></header>
+<main class="wrap">
+
+<section class="screen" id="s1" aria-labelledby="h1">
+<h1 id="h1">Go offline.<br><span class="lm">Stay decided.</span></h1>
+<p class="lead">AutoMe learns how you make decisions, then covers for you when you’re sick, traveling, or buried, within limits you set.</p>
+<div class="status"><span class="pulse"></span><span><b>Priya</b>, freelance designer, is on a flight to Berlin. AutoMe is on.</span></div>
+<div class="feed" id="feed" aria-live="polite"></div>
+<button class="btn ghost small" id="replay">Replay</button>
+</section>
+
+<section class="screen" id="s2" aria-labelledby="h2">
+<h2 id="h2">It learns you by <span class="lm">watching</span>, then <span class="lm">asking why</span></h2>
+<ol class="steps">
+<li><div><b>Watch</b>Priya picks option B over A. AutoMe notes the situation, the options, and the choice.</div></li>
+<li><div><b>Ask why</b>Can’t tell the reason? One tap: “Was it cost, speed, or the client?” Reasons are the gold.</div></li>
+<li><div><b>Keep the pattern</b>Not the email, just the rule: “Extension under two days? Yes, unless it’s launch week.”</div></li>
+<li><div><b>Prove it first</b>For about six months it only predicts, silently, and checks itself against what she really did.</div></li>
+</ol>
+<p>Useful from day one: those patterns become a searchable <b>decision ledger</b>. “Why did I say yes to that client?” Now you can find out.</p>
+</section>
+
+<section class="screen" id="s3" aria-labelledby="h3">
+<h2 id="h3">It sees a lot.<br><span class="lm">It keeps very little.</span></h2>
+<p class="lead">A glass box, not a black box. Priya can open it, edit it, or empty it at any time.</p>
+<div class="two">
+<div class="panel keep"><h3>Keeps</h3><ul class="t"><li>The type of situation</li><li>The options and the choice</li><li>Her stated reason</li><li>Limits she set</li></ul></div>
+<div class="panel drop"><h3>Forgets</h3><ul class="t"><li>Raw emails and documents</li><li>Names and contact details</li><li>Employer and client secrets</li><li>Anything from apps she hasn’t switched on</li></ul></div>
+</div>
+<ul class="t" style="margin-top:20px"><li><b>Processed on her side.</b> Signals are extracted, then the raw data is thrown away.</li><li><b>No model training on her data.</b> Her profile is used only when AutoMe acts, so nothing leaks to other users.</li><li><b>Work accounts off by default.</b></li><li><b>Pause or delete in one tap.</b> Every action is logged with its reason.</li></ul>
+</section>
+
+<section class="screen" id="s4" aria-labelledby="h4">
+<h2 id="h4">It has to <span class="lm">earn</span> the right to act</h2>
+<p>Each month AutoMe predicts Priya’s choices in silence and scores itself. Autonomy unlocks only past a bar she can see. Drag the slider.</p>
+<div class="bars" id="bars" aria-hidden="true"><div class="thr" id="thr"><em>Unlock bar: 90%</em></div></div>
+<label for="mo" class="small">Months of observation: <b id="mov">3</b></label>
+<input type="range" id="mo" min="1" max="6" value="3">
+<div class="msg" id="msg" aria-live="polite"></div>
+<p class="small" style="margin-top:12px">Numbers are illustrative. The real test replays past situations to Priya and to AutoMe and compares the answers, per decision type, so “meeting times” can unlock long before “pricing”.</p>
+</section>
+
+<section class="screen" id="s5" aria-labelledby="h5">
+<h2 id="h5">Three moves. <span class="lm">You set the rules.</span></h2>
+<p>Priya’s limits: nothing over ₹2,000, nothing irreversible, no new clients. Tap a request to see what AutoMe does.</p>
+<div class="cases" id="cases"></div>
+</section>
+
+<section class="screen" id="s6" aria-labelledby="h6">
+<h2 id="h6">The <span class="lm">hard questions</span></h2>
+<details><summary>Isn’t this just memory, or a Claude Project with a good prompt?</summary><p>A Project can imitate your style. It can’t watch you passively, test its own predictions against your real choices, enforce authority limits, or escalate by risk. Memory stores facts. AutoMe builds a decision model, proves it, and audits it.</p></details>
+<details><summary>Why would anyone let AI decide for them?</summary><p>It acts only on decision types it has proven itself on, in zones you opened, within limits you set. It’s the trust you give a new assistant: small things first. Anything irreversible stays with you.</p></details>
+<details><summary>How do you know it decides like me?</summary><p>Shadow mode. For months it predicts silently and scores agreement per decision type. Bar not passed, no autonomy.</p></details>
+<details><summary>What if my habits change?</summary><p>Agreement is re-checked monthly. If it drops, that decision type falls back to “draft and ask” until it recovers.</p></details>
+<details><summary>What if it gets it wrong?</summary><p>“Handle” is only for low-stakes, reversible things, with an undo window. Every action is logged with its reason, and one switch pauses everything.</p></details>
+<details><summary>Six months is long. Why would I stay?</summary><p>You get the decision ledger, a weekly “what you decided and why” digest, and the why prompts from week one. Autonomy is the reward, not the only value.</p></details>
+<details><summary>Isn’t being watched creepy?</summary><p>It’s opt-in per source, stores patterns instead of content, and lets you read, edit, and delete everything it knows.</p></details>
+<details><summary>Why should Anthropic or OpenAI build it?</summary><p>It turns an assistant into a delegate people rely on every day, and builds a personal moat that doesn’t move when you switch models.</p></details>
+</section>
+
+<section class="screen" id="s7" aria-labelledby="h7">
+<h2 id="h7">How we’d know it <span class="lm">works</span></h2>
+<div class="metrics">
+<div class="panel"><b>North star</b>Share of delegated decisions the user never overrides</div>
+<div class="panel"><b>Trust</b>Agreement rate per decision type, override rate, users who unlock “Handle”</div>
+<div class="panel"><b>Engagement</b>Answer rate on why prompts, ledger searches per week</div>
+<div class="panel"><b>Guardrails</b>Actions that broke a user limit (target: zero), missed escalations, pause and delete requests</div>
+</div>
+<h3 style="margin-top:28px">Rollout</h3>
+<ol class="steps">
+<li><div><b>Month 0 to 1</b>Watch, ask why, decision ledger, privacy controls.</div></li>
+<li><div><b>Month 1 to 6</b>Shadow mode with visible scores. No actions.</div></li>
+<li><div><b>Month 6</b>“Handle” unlocks for proven, low-stakes types: scheduling, routine replies, small spend.</div></li>
+<li><div><b>After</b>“Draft” and wider limits, then teams and shared delegation.</div></li>
+</ol>
+</section>
+
+<section class="screen" id="s8" aria-labelledby="h8">
+<h2 id="h8">Risks, and <span class="lm">what’s next</span></h2>
+<div class="two">
+<div class="panel"><h3>Biggest risks</h3><ul class="t"><li><b>Trust:</b> one bad action hurts adoption. Narrow start, undo, hard limits.</li><li><b>Accuracy:</b> “thinks like me” is hard to prove. Shadow scoring.</li><li><b>Privacy:</b> the glass-box design.</li></ul></div>
+<div class="panel"><h3>Later, with consent</h3><p>People could share a cleaned “judgment profile” (how they weigh trade-offs), never company data or past decisions, for others to use as a coach. It needs legal work first, so it is not in version one.</p></div>
+</div>
+<div class="big">AutoMe learns how you decide, then <span class="lm">covers for you</span> within limits you set.</div>
+<p class="small" style="margin-top:18px">A product concept for ChatGPT or Claude, by Rishabh Kumar.</p>
+</section>
+
+</main>
+<nav class="n" aria-label="Screens"><div class="wrap"><button class="btn ghost" id="prev">Back</button><button class="btn" id="next">Next</button></div></nav>
+
+<script>
+(function(){
+var N=8,cur=1,timers=[];
+var screens=[].slice.call(document.querySelectorAll('.screen'));
+var dots=document.getElementById('dots'),count=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next');
+screens.forEach(function(s,i){var b=document.createElement('button');b.setAttribute('aria-label','Go to screen '+(i+1));b.onclick=function(){go(i+1)};dots.appendChild(b)});
+
+// Hero feed
+var items=[
+ {q:'Maya (client)',t:'“Can we move Thursday’s call to 4 pm?”',z:'h',h:'Handled',d:'Replied “Yes, 4 pm works.” You’ve said yes 6 of the last 6 times.'},
+ {q:'Design tool',t:'“Renew your plan for ₹1,200?”',z:'h',h:'Handled',d:'Approved. Under your ₹2,000 limit.'},
+ {q:'New lead',t:'“Can you quote ₹4,00,000 for a full rebrand?”',z:'o',h:'Held for you',d:'Summary and suggested reply are ready. Nothing was sent.'}
+];
+var feed=document.getElementById('feed');
+items.forEach(function(it){
+ var r=document.createElement('div');r.className='row';
+ r.innerHTML='<div class="q"><small>'+it.q+'</small>'+it.t+'</div><div class="a z-'+it.z+'"><b>'+it.h+'</b><span>'+it.d+'</span></div>';
+ feed.appendChild(r);
+});
+var sum=document.createElement('div');sum.className='sum';sum.innerHTML='2 handled. 1 waiting for you. <span class="lm">0 surprises.</span>';feed.appendChild(sum);
+function play(){
+ timers.forEach(clearTimeout);timers=[];
+ var els=[].slice.call(feed.querySelectorAll('.q,.a,.sum'));
+ els.forEach(function(e){e.classList.remove('show')});
+ if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){els.forEach(function(e){e.classList.add('show')});return}
+ els.forEach(function(e,i){timers.push(setTimeout(function(){e.classList.add('show')},700+i*1000))});
+}
+document.getElementById('replay').onclick=play;
+
+function go(n){
+ n=Math.max(1,Math.min(N,n));cur=n;
+ screens.forEach(function(s,i){s.classList.toggle('on',i===n-1)});
+ [].forEach.call(dots.children,function(d,i){d.setAttribute('aria-current',i===n-1?'true':'false')});
+ count.textContent=n+' of '+N;prev.disabled=n===1;next.textContent=n===N?'Start over':'Next';
+ if(location.hash!=='#'+n)history.replaceState(null,'','#'+n);
+ window.scrollTo(0,0);
+ if(n===1)play();else timers.forEach(clearTimeout);
+}
+prev.onclick=function(){go(cur-1)};next.onclick=function(){go(cur===N?1:cur+1)};
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(n&&n!==cur)go(n)});
+
+// Agreement chart
+var data=[41,58,71,80,87,92],bars=document.getElementById('bars'),mo=document.getElementById('mo'),mov=document.getElementById('mov'),msg=document.getElementById('msg');
+data.forEach(function(v,i){var d=document.createElement('div');d.className='bar';d.innerHTML='<i></i><span>M'+(i+1)+'</span>';bars.appendChild(d)});
+document.getElementById('thr').style.bottom=(200*0.9)+'px';
+function draw(){
+ var m=+mo.value;mov.textContent=m;
+ [].forEach.call(bars.querySelectorAll('.bar'),function(b,i){
+  b.style.height=(200*data[i]/100)+'px';b.classList.toggle('on',i<m);b.classList.toggle('pass',i<m&&data[i]>=90);
+  b.querySelector('i').textContent=i<m?data[i]+'%':'';
+ });
+ var v=data[m-1];
+ msg.textContent=v>=90?'Agreement '+v+'%: “Handle” unlocks for this decision type.':v>=75?'Agreement '+v+'%: it drafts, you approve with one tap.':'Agreement '+v+'%: it only suggests. It takes no action.';
+}
+mo.oninput=draw;draw();
+
+// Zones
+var cases=[
+ {t:'A client asks to confirm Thursday’s call time.',z:'h',n:'Handle',h:'AutoMe replies',d:'Matches her usual answer and is reversible. Logged: “Confirmed 3 pm, same as her last 6 replies.”'},
+ {t:'A ₹1,200 software subscription renews.',z:'h',n:'Handle',h:'AutoMe approves',d:'Under her ₹2,000 limit, from a vendor she has renewed before. One line in Friday’s digest.'},
+ {t:'A client asks for a two-day extension.',z:'d',n:'Draft',h:'AutoMe drafts, you tap to send',d:'She said yes twice and no once near a launch. Not sure enough, so it drafts “yes” with its reason and waits.'},
+ {t:'A new client wants a ₹4,00,000 quote.',z:'o',n:'Hold',h:'Held for Priya or her backup',d:'New client, large amount, outside her limits. It sends a summary and a suggested reply. Nothing goes out.'}
+];
+var box=document.getElementById('cases');
+cases.forEach(function(c){
+ var b=document.createElement('button');b.className='case';b.setAttribute('aria-expanded','false');
+ b.innerHTML='<span>'+c.t+'</span><div class="res z-'+c.z+'"><b><span class="chip">'+c.n+'</span>'+c.h+'</b>'+c.d+'</div>';
+ b.onclick=function(){b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')==='true'?'false':'true')};
+ box.appendChild(b);
+});
+
+var s=parseInt(location.hash.slice(1),10);go(s>=1&&s<=N?s:1);
+})();
+</script>
+</body>
+</html>
