@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>AutoMe: go offline, stay decided</title>
+<title>AutoMe: take the week off, not the decisions</title>
+<meta name="description" content="AutoMe learns how you decide, then covers for you within limits you set.">
 <style>
 :root{--bk:#030407;--cb:#1558c9;--lm:#d4ff24;--fg:#f1f4fa;--mut:#9aa6bd;--panel:#0b101c;--line:#1b2438;--cbt:#7ba6ff;--co:#ff6b6b;color-scheme:dark}
 *{box-sizing:border-box}
+ html{zoom:.9}
 html,body{margin:0;min-height:100%}
 body{background:var(--bk);color:var(--fg);font:17px/1.55 "Helvetica Neue",Arial,system-ui,sans-serif}
 h1,h2,h3{margin:0 0 .45em;font-weight:800;letter-spacing:-.035em;line-height:1.02}
@@ -71,6 +73,20 @@ input[type=range]{width:100%;accent-color:var(--lm)}
 .case[aria-expanded="true"] .res{display:block}
 .res b{display:block}
 .chip{display:inline-block;font-weight:800;border-radius:999px;padding:1px 10px;margin-right:6px;background:rgba(3,4,7,.18)}
+/* architecture */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px 18px;align-items:stretch;margin:24px 0}
+@media(max-width:700px){.arch{grid-template-columns:1fr}}
+.stack{display:grid;gap:6px}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:center}
+.node b{display:block;color:var(--lm)}
+.node small{color:var(--mut);font-size:.88rem}
+.node.pol{border-color:var(--lm)}
+.ar{text-align:center;color:var(--lm);line-height:1;font-size:1.1rem}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.outs .node b{color:var(--fg)}
+.side{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.side .node{border-style:dashed}
+.side .node b{color:var(--fg)}
 /* faq */
 details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
 details[open]{border-color:var(--cb)}
@@ -93,8 +109,8 @@ nav.n .wrap{display:flex;justify-content:space-between}
 <main class="wrap">
 
 <section class="screen" id="s1" aria-labelledby="h1">
-<h1 id="h1">Go offline.<br><span class="lm">Stay decided.</span></h1>
-<p class="lead">AutoMe learns how you make decisions, then covers for you when you’re sick, traveling, or buried, within limits you set.</p>
+<h1 id="h1">Take the week off.<br><span class="lm">Not the decisions.</span></h1>
+<p class="lead">A new capability for Claude and ChatGPT: AutoMe learns how you decide, then covers for you when you’re sick, traveling, or buried, within limits you set.</p>
 <div class="status"><span class="pulse"></span><span><b>Priya</b>, freelance designer, is on a flight to Berlin. AutoMe is on.</span></div>
 <div class="feed" id="feed" aria-live="polite"></div>
 <button class="btn ghost small" id="replay">Replay</button>
@@ -104,7 +120,7 @@ nav.n .wrap{display:flex;justify-content:space-between}
 <h2 id="h2">It learns you by <span class="lm">watching</span>, then <span class="lm">asking why</span></h2>
 <ol class="steps">
 <li><div><b>Watch</b>Priya picks option B over A. AutoMe notes the situation, the options, and the choice.</div></li>
-<li><div><b>Ask why</b>Can’t tell the reason? One tap: “Was it cost, speed, or the client?” Reasons are the gold.</div></li>
+<li><div><b>Ask why</b>Can’t tell the reason? One tap: “Was it cost, speed, or the client?” Reasons are the gold. It never acts on a reason it only inferred.</div></li>
 <li><div><b>Keep the pattern</b>Not the email, just the rule: “Extension under two days? Yes, unless it’s launch week.”</div></li>
 <li><div><b>Prove it first</b>For about six months it only predicts, silently, and checks itself against what she really did.</div></li>
 </ol>
@@ -112,23 +128,23 @@ nav.n .wrap{display:flex;justify-content:space-between}
 </section>
 
 <section class="screen" id="s3" aria-labelledby="h3">
-<h2 id="h3">It sees a lot.<br><span class="lm">It keeps very little.</span></h2>
+<h2 id="h3">It reads a lot.<br><span class="lm">It keeps very little.</span></h2>
 <p class="lead">A glass box, not a black box. Priya can open it, edit it, or empty it at any time.</p>
 <div class="two">
 <div class="panel keep"><h3>Keeps</h3><ul class="t"><li>The type of situation</li><li>The options and the choice</li><li>Her stated reason</li><li>Limits she set</li></ul></div>
-<div class="panel drop"><h3>Forgets</h3><ul class="t"><li>Raw emails and documents</li><li>Names and contact details</li><li>Employer and client secrets</li><li>Anything from apps she hasn’t switched on</li></ul></div>
+<div class="panel drop"><h3>Forgets</h3><ul class="t"><li>Raw emails and documents, once the signal is taken</li><li>Names and contact details</li><li>Employer and client secrets</li><li>Anything from apps she hasn’t switched on</li></ul></div>
 </div>
-<ul class="t" style="margin-top:20px"><li><b>Processed on her side.</b> Signals are extracted, then the raw data is thrown away.</li><li><b>No model training on her data.</b> Her profile is used only when AutoMe acts, so nothing leaks to other users.</li><li><b>Work accounts off by default.</b></li><li><b>Pause or delete in one tap.</b> Every action is logged with its reason.</li></ul>
+<ul class="t" style="margin-top:20px"><li><b>Processed transiently.</b> AutoMe has to read an email to learn from it. It does that in memory, extracts the signal, then discards the raw content.</li><li><b>Only approved signals are kept.</b> She can inspect, correct, and delete them.</li><li><b>Her data, her controls.</b> Access and retention are set by AutoMe, independent of the model provider.</li><li><b>No training on her data,</b> where the provider agreement guarantees it. Her profile is used only when AutoMe acts, so nothing leaks to other users.</li><li><b>Work accounts off by default.</b></li><li><b>Pause or delete in one tap.</b> Every action is logged with its reason.</li></ul>
 </section>
 
 <section class="screen" id="s4" aria-labelledby="h4">
 <h2 id="h4">It has to <span class="lm">earn</span> the right to act</h2>
-<p>Each month AutoMe predicts Priya’s choices in silence and scores itself. Autonomy unlocks only past a bar she can see. Drag the slider.</p>
-<div class="bars" id="bars" aria-hidden="true"><div class="thr" id="thr"><em>Unlock bar: 90%</em></div></div>
+<p>Each month AutoMe predicts Priya’s choices in silence and scores itself. Autonomy unlocks only when the evidence clears a bar she can see, not just a good-looking number. Drag the slider.</p>
+<div class="bars" id="bars" aria-hidden="true"><div class="thr" id="thr"><em>Unlock bar: 90% (low-risk types)</em></div></div>
 <label for="mo" class="small">Months of observation: <b id="mov">3</b></label>
 <input type="range" id="mo" min="1" max="6" value="3">
 <div class="msg" id="msg" aria-live="polite"></div>
-<p class="small" style="margin-top:12px">Numbers are illustrative. The real test replays past situations to Priya and to AutoMe and compares the answers, per decision type, so “meeting times” can unlock long before “pricing”.</p>
+<p class="small" style="margin-top:12px">Numbers are illustrative. The real test replays past situations to Priya and to AutoMe and compares the answers, per decision type, so “meeting times” can unlock long before “pricing”. To unlock, the low end of the 95% confidence range must clear the bar, with at least 30 decisions. The bar is 90% for low-risk types and 95% for medium-risk ones. High-risk types never unlock. After unlock, agreement is re-scored on every decision, and a drop sends that type back to Draft.</p>
 </section>
 
 <section class="screen" id="s5" aria-labelledby="h5">
@@ -138,41 +154,68 @@ nav.n .wrap{display:flex;justify-content:space-between}
 </section>
 
 <section class="screen" id="s6" aria-labelledby="h6">
-<h2 id="h6">The <span class="lm">hard questions</span></h2>
-<details><summary>Isn’t this just memory, or a Claude Project with a good prompt?</summary><p>A Project can imitate your style. It can’t watch you passively, test its own predictions against your real choices, enforce authority limits, or escalate by risk. Memory stores facts. AutoMe builds a decision model, proves it, and audits it.</p></details>
-<details><summary>Why would anyone let AI decide for them?</summary><p>It acts only on decision types it has proven itself on, in zones you opened, within limits you set. It’s the trust you give a new assistant: small things first. Anything irreversible stays with you.</p></details>
-<details><summary>How do you know it decides like me?</summary><p>Shadow mode. For months it predicts silently and scores agreement per decision type. Bar not passed, no autonomy.</p></details>
-<details><summary>What if my habits change?</summary><p>Agreement is re-checked monthly. If it drops, that decision type falls back to “draft and ask” until it recovers.</p></details>
-<details><summary>What if it gets it wrong?</summary><p>“Handle” is only for low-stakes, reversible things, with an undo window. Every action is logged with its reason, and one switch pauses everything.</p></details>
-<details><summary>Six months is long. Why would I stay?</summary><p>You get the decision ledger, a weekly “what you decided and why” digest, and the why prompts from week one. Autonomy is the reward, not the only value.</p></details>
-<details><summary>Isn’t being watched creepy?</summary><p>It’s opt-in per source, stores patterns instead of content, and lets you read, edit, and delete everything it knows.</p></details>
-<details><summary>Why should Anthropic or OpenAI build it?</summary><p>It turns an assistant into a delegate people rely on every day, and builds a personal moat that doesn’t move when you switch models.</p></details>
+<h2 id="h6">How it works with <span class="lm">Claude and ChatGPT</span></h2>
+<p class="lead">AutoMe is a layer inside the assistant, not a replacement for it. The model reasons. AutoMe owns the memory and the rules.</p>
+<div class="arch">
+<div class="stack">
+<div class="node"><b>Connected sources</b><small>Email · Calendar · Conversations</small></div>
+<div class="ar" aria-hidden="true">↓</div>
+<div class="node"><b>AutoMe intelligence layer</b><small>Signal extraction · Decision memory · Learning</small></div>
+<div class="ar" aria-hidden="true">↓</div>
+<div class="node pol"><b>Policy and authority engine</b><small>Permissions · Confidence · Risk limits</small></div>
+<div class="ar" aria-hidden="true">↓</div>
+<div class="outs"><div class="node"><b>Handle</b><small>act, log, undo</small></div><div class="node"><b>Draft</b><small>one-tap approval</small></div><div class="node"><b>Hold</b><small>summary only</small></div></div>
+</div>
+<div class="side">
+<div class="node"><b>Underlying model</b><small>Claude or ChatGPT: reasoning only</small></div>
+<p class="small" style="margin:0">The model proposes a choice and a reason. Only the policy engine can authorize an action.</p>
+</div>
+</div>
+<details><summary>Is it an independent layer?</summary><p>Yes. A separate orchestration layer with its own decision memory and policy engine. The model underneath can be swapped.</p></details>
+<details><summary>How does it see my world?</summary><p>Only through connectors you opt into (email, calendar, conversations), with read and write scopes set per source.</p></details>
+<details><summary>Who reasons?</summary><p>The underlying model reads the situation and proposes a choice and a reason. It never holds authority.</p></details>
+<details><summary>Who actually acts?</summary><p>The policy engine’s executor, after checking permissions, confidence, and risk limits, using your scoped connector permissions. Text inside an email cannot change those limits.</p></details>
 </section>
 
 <section class="screen" id="s7" aria-labelledby="h7">
-<h2 id="h7">How we’d know it <span class="lm">works</span></h2>
-<div class="metrics">
-<div class="panel"><b>North star</b>Share of delegated decisions the user never overrides</div>
-<div class="panel"><b>Trust</b>Agreement rate per decision type, override rate, users who unlock “Handle”</div>
-<div class="panel"><b>Engagement</b>Answer rate on why prompts, ledger searches per week</div>
-<div class="panel"><b>Guardrails</b>Actions that broke a user limit (target: zero), missed escalations, pause and delete requests</div>
-</div>
-<h3 style="margin-top:28px">Rollout</h3>
-<ol class="steps">
-<li><div><b>Month 0 to 1</b>Watch, ask why, decision ledger, privacy controls.</div></li>
-<li><div><b>Month 1 to 6</b>Shadow mode with visible scores. No actions.</div></li>
-<li><div><b>Month 6</b>“Handle” unlocks for proven, low-stakes types: scheduling, routine replies, small spend.</div></li>
-<li><div><b>After</b>“Draft” and wider limits, then teams and shared delegation.</div></li>
-</ol>
+<h2 id="h7">The <span class="lm">hard questions</span></h2>
+<details><summary>Isn’t this just memory, or a Claude Project with a good prompt?</summary><p>A Project can imitate your style. It can’t watch you passively, test its own predictions against your real choices, enforce authority limits, or escalate by risk. Memory stores facts. AutoMe builds a decision model, proves it, and audits it.</p></details>
+<details><summary>Why would anyone let AI decide for them?</summary><p>It acts only on decision types it has proven itself on, in zones you opened, within limits you set. It’s the trust you give a new assistant: small things first. Anything irreversible stays with you.</p></details>
+<details><summary>How do you know it decides like me?</summary><p>Shadow mode. For months it predicts silently and scores agreement per decision type, with a margin for uncertainty. Bar not passed, no autonomy.</p></details>
+<details><summary>What if my habits change?</summary><p>Agreement is re-scored on every new decision. If it drops below the bar, that decision type falls back to “draft and ask” automatically until it recovers.</p></details>
+<details><summary>What if it gets it wrong?</summary><p>“Handle” is only for low-stakes, reversible things, with an undo window. Every action is logged with its reason, and one switch pauses everything.</p></details>
+<details><summary>Six months is long. Why would I stay?</summary><p>You get the decision ledger, a weekly “what you decided and why” digest, and the why prompts from week one. Autonomy is the reward, not the only value.</p></details>
+<details><summary>Isn’t being watched creepy?</summary><p>It’s opt-in per source. Raw content is read only to extract a signal, then discarded. You can read, edit, and delete everything it keeps.</p></details>
+<details><summary>Why should Anthropic or OpenAI build it?</summary><p>It turns an assistant into a delegate people rely on every day, and builds a personal moat that doesn’t move when you switch models.</p></details>
 </section>
 
 <section class="screen" id="s8" aria-labelledby="h8">
-<h2 id="h8">Risks, and <span class="lm">what’s next</span></h2>
+<h2 id="h8">How we’d know it <span class="lm">works</span></h2>
+<div class="metrics">
+<div class="panel"><b>North star</b>Percentage of eligible delegated decisions completed autonomously, with no later correction or negative outcome</div>
+<div class="panel"><b>Trust</b>Agreement rate per decision type, override rate (tracked separately), undo rate, users who unlock “Handle”</div>
+<div class="panel"><b>Engagement</b>Answer rate on why prompts, ledger searches per week</div>
+<div class="panel"><b>Guardrails</b>Actions that broke a user limit (target: zero), missed escalations, pause and delete requests</div>
+</div>
+<p class="small" style="margin-top:12px">A correction is an undo, a reversal, an edit, or a complaint from the other person within 14 days. A decision nobody overrides may be one nobody noticed, so overrides alone are not the goal.</p>
+<h3 style="margin-top:28px">Rollout</h3>
+<ol class="steps">
+<li><div><b>Weeks 0 to 4: Discover</b>15 interviews and a tested prototype.</div></li>
+<li><div><b>Months 1 to 2: Observe</b>Watch, ask why, decision ledger, privacy controls.</div></li>
+<li><div><b>Months 2 to 6: Shadow</b>Silent predictions with visible scores. No actions.</div></li>
+<li><div><b>Month 6 on: Handle</b>“Handle” unlocks for proven, low-stakes types: scheduling, routine replies, small spend.</div></li>
+<li><div><b>After</b>Wider limits, then teams and shared delegation.</div></li>
+</ol>
+</section>
+
+<section class="screen" id="s9" aria-labelledby="h9">
+<h2 id="h9">Risks, and <span class="lm">what’s next</span></h2>
 <div class="two">
-<div class="panel"><h3>Biggest risks</h3><ul class="t"><li><b>Trust:</b> one bad action hurts adoption. Narrow start, undo, hard limits.</li><li><b>Accuracy:</b> “thinks like me” is hard to prove. Shadow scoring.</li><li><b>Privacy:</b> the glass-box design.</li></ul></div>
+<div class="panel"><h3>Biggest risks</h3><ul class="t"><li><b>Trust:</b> one bad action hurts adoption. Narrow start, undo, hard limits.</li><li><b>Accuracy:</b> “thinks like me” is hard to prove. Shadow scoring with a confidence margin.</li><li><b>Privacy:</b> signals not content, read transiently, glass-box design.</li><li><b>Long wait for value:</b> the ledger, digest, and why prompts help from week one.</li></ul></div>
 <div class="panel"><h3>Later, with consent</h3><p>People could share a cleaned “judgment profile” (how they weigh trade-offs), never company data or past decisions, for others to use as a coach. It needs legal work first, so it is not in version one.</p></div>
 </div>
-<div class="big">AutoMe learns how you decide, then <span class="lm">covers for you</span> within limits you set.</div>
+<div class="big">Take the week off. <span class="lm">Not the decisions.</span></div>
+<p class="lead" style="margin-top:14px">AutoMe learns how you decide, then covers for you within limits you set.</p>
 <p class="small" style="margin-top:18px">A product concept for ChatGPT or Claude, by Rishabh Kumar.</p>
 </section>
 
@@ -181,8 +224,9 @@ nav.n .wrap{display:flex;justify-content:space-between}
 
 <script>
 (function(){
-var N=8,cur=1,timers=[];
+var cur=1,timers=[];
 var screens=[].slice.call(document.querySelectorAll('.screen'));
+var N=screens.length;
 var dots=document.getElementById('dots'),count=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next');
 screens.forEach(function(s,i){var b=document.createElement('button');b.setAttribute('aria-label','Go to screen '+(i+1));b.onclick=function(){go(i+1)};dots.appendChild(b)});
 
@@ -221,18 +265,25 @@ prev.onclick=function(){go(cur-1)};next.onclick=function(){go(cur===N?1:cur+1)};
 document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 window.addEventListener('hashchange',function(){var n=parseInt(location.hash.slice(1),10);if(n&&n!==cur)go(n)});
 
-// Agreement chart
-var data=[41,58,71,80,87,92],bars=document.getElementById('bars'),mo=document.getElementById('mo'),mov=document.getElementById('mov'),msg=document.getElementById('msg');
-data.forEach(function(v,i){var d=document.createElement('div');d.className='bar';d.innerHTML='<i></i><span>M'+(i+1)+'</span>';bars.appendChild(d)});
+// Agreement chart: unlock needs the LOW end of the 95% range to clear the bar, with at least 30 decisions
+var agree=[41,58,71,82,91,97],nDec=[10,24,40,62,90,130];
+var bars=document.getElementById('bars'),mo=document.getElementById('mo'),mov=document.getElementById('mov'),msg=document.getElementById('msg');
+function wilsonLow(k,n){var z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return (c-h)*100}
+var low=agree.map(function(a,i){return wilsonLow(Math.round(a/100*nDec[i]),nDec[i])});
+var open_=agree.map(function(a,i){return nDec[i]>=30&&low[i]>=90});
+agree.forEach(function(v,i){var d=document.createElement('div');d.className='bar';d.innerHTML='<i></i><span>M'+(i+1)+'</span>';bars.appendChild(d)});
 document.getElementById('thr').style.bottom=(200*0.9)+'px';
 function draw(){
  var m=+mo.value;mov.textContent=m;
  [].forEach.call(bars.querySelectorAll('.bar'),function(b,i){
-  b.style.height=(200*data[i]/100)+'px';b.classList.toggle('on',i<m);b.classList.toggle('pass',i<m&&data[i]>=90);
-  b.querySelector('i').textContent=i<m?data[i]+'%':'';
+  b.style.height=(200*agree[i]/100)+'px';b.classList.toggle('on',i<m);b.classList.toggle('pass',i<m&&open_[i]);
+  b.querySelector('i').textContent=i<m?agree[i]+'%':'';
  });
- var v=data[m-1];
- msg.textContent=v>=90?'Agreement '+v+'%: “Handle” unlocks for this decision type.':v>=75?'Agreement '+v+'%: it drafts, you approve with one tap.':'Agreement '+v+'%: it only suggests. It takes no action.';
+ var i=m-1,v=agree[i],n=nDec[i],lo=Math.floor(low[i]);
+ if(open_[i]) msg.textContent='Agreement '+v+'% over '+n+' decisions. The low end of the range is '+lo+'%, above the bar: “Handle” unlocks for this low-risk type.';
+ else if(v>=90) msg.textContent='Looks like '+v+'%, but over '+n+' decisions the range starts at about '+lo+'%. Not enough evidence yet, so it keeps drafting.';
+ else if(v>=75) msg.textContent='Agreement '+v+'% over '+n+' decisions: it drafts, you approve with one tap.';
+ else msg.textContent='Agreement '+v+'% over '+n+' decisions: it only suggests. It takes no action.';
 }
 mo.oninput=draw;draw();
 
